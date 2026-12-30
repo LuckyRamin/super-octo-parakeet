@@ -1,5 +1,5 @@
-const CACHE_NAME = 'portfolio-tracker-v5';
-const ASSETS = ['./', './index.html', './manifest.json'];
+const CACHE_NAME = 'portfolio-tracker-v6';
+const ASSETS = ['/', '/manifest.json'];
 
 self.addEventListener('install', event => {
   self.skipWaiting();
@@ -24,15 +24,14 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    fetch(event.request.url, { cache: 'no-store' })
+    fetch(event.request, { cache: 'no-store' })
       .then(res => {
-        if (res.redirected) return Response.redirect(res.url, 302);
-        if (res && res.ok) {
+        if (res && res.ok && !res.redirected) {
           const copy = res.clone();
           caches.open(CACHE_NAME).then(c => c.put(event.request, copy));
         }
         return res;
       })
-      .catch(() => caches.match(event.request).then(r => r || caches.match('./index.html')))
+      .catch(() => caches.match(event.request).then(r => r || caches.match('/')))
   );
 });
